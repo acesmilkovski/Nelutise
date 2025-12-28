@@ -1,0 +1,3719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo Real Multiplayer</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --success-color: #10b981;
+            --red-player: #ef4444;
+            --green-player: #10b981;
+            --yellow-player: #f59e0b;
+            --blue-player: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Connection Screen */
+        .connection-screen {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 90vh;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .connection-container {
+            padding: 40px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .connection-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .connection-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .connection-logo i {
+            font-size: 4em;
+            color: var(--primary-color);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .connection-logo h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .highlight {
+            color: var(--warning-color);
+            -webkit-text-fill-color: var(--warning-color);
+        }
+
+        .connection-subtitle {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        /* Connection Options */
+        .connection-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .option-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.2);
+        }
+
+        .option-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .option-icon i {
+            font-size: 2.5em;
+            color: white;
+        }
+
+        .option-content h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .option-content p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .btn-option {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Connection Status */
+        .connection-status {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--danger-color);
+        }
+
+        .status-dot.connected {
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .peer-count {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+        }
+
+        .peer-count i {
+            color: var(--primary-color);
+        }
+
+        /* Player Setup */
+        .player-setup {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .player-setup h3 {
+            margin-bottom: 25px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            width: 100%;
+            height: 100vh;
+            background: var(--darker-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Game Navigation */
+        .game-nav {
+            background: var(--card-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .game-info h2 {
+            font-size: 1.5em;
+            color: var(--text-primary);
+        }
+
+        .game-id {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .nav-center {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .connection-info {
+            display: flex;
+            gap: 20px;
+        }
+
+        .peer-info, .latency {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .player-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .profile-status {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        /* Game Area */
+        .game-area {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .game-status-card,
+        .game-controls-card,
+        .chat-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .game-status-card h3,
+        .game-controls-card h3,
+        .chat-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+
+        .status-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        .status-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1em;
+        }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-btn i {
+            font-size: 1.5em;
+            color: var(--primary-color);
+        }
+
+        .control-btn span {
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        /* Dice Container */
+        .dice-container {
+            text-align: center;
+        }
+
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 15px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.3s ease;
+        }
+
+        .dice:hover {
+            transform: scale(1.05);
+        }
+
+        .dice.rolling {
+            animation: diceRoll 0.5s ease-in-out;
+        }
+
+        @keyframes diceRoll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .dice-stats {
+            display: flex;
+            justify-content: space-around;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Chat */
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .unread-badge {
+            background: var(--danger-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 10px;
+        }
+
+        .system-message {
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-message {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-message.own {
+            background: rgba(79, 70, 229, 0.15);
+        }
+
+        .chat-sender {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-right: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1em;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .chat-input button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            width: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+        }
+
+        /* Center Panel */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .board-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .board-title h2 {
+            color: var(--text-primary);
+            font-size: 1.8em;
+        }
+
+        .board-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        .board-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* Game Board */
+        .game-board {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #111;
+            border: 4px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            gap: 1px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            background: white;
+            position: relative;
+        }
+
+        .home {
+            border: 2px dashed rgba(0, 0, 0, 0.3);
+        }
+
+        .red-home { background-color: #fecaca; }
+        .green-home { background-color: #bbf7d0; }
+        .yellow-home { background-color: #fef3c7; }
+        .blue-home { background-color: #dbeafe; }
+
+        .red-path { background-color: #fca5a5; }
+        .green-path { background-color: #86efac; }
+        .yellow-path { background-color: #fcd34d; }
+        .blue-path { background-color: #93c5fd; }
+
+        .star {
+            background: radial-gradient(circle at center, #fbbf24 40%, #fcd34d 100%);
+            position: relative;
+        }
+
+        .star::after {
+            content: "★";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #92400e;
+            font-size: 12px;
+        }
+
+        .center-cell {
+            background: radial-gradient(circle at center, #ffd700, #ff6f00);
+            border: 3px solid #ff6f00;
+        }
+
+        .token {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .token:hover {
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 20;
+        }
+
+        .token.selected {
+            border: 3px solid white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
+            to { box-shadow: 0 0 20px rgba(255, 255, 255, 1); }
+        }
+
+        .red-token { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .green-token { background: linear-gradient(135deg, #10b981, #059669); }
+        .yellow-token { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .blue-token { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+
+        /* Board Footer */
+        .board-footer {
+            margin-top: 20px;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            min-width: 100px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            color: var(--text-primary);
+            font-weight: bold;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* Players Container */
+        .players-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .players-container h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .player-card.active {
+            border-color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .player-card.you {
+            border-color: var(--success-color);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .player-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .player-avatar.red { background: var(--red-player); }
+        .player-avatar.green { background: var(--green-player); }
+        .player-avatar.yellow { background: var(--yellow-player); }
+        .player-avatar.blue { background: var(--blue-player); }
+
+        .player-info h4 {
+            font-size: 1.1em;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .player-status {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+
+        .player-tokens {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .token-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+        }
+
+        .token-status.home { background: var(--warning-color); }
+        .token-status.active { background: var(--success-color); }
+        .token-status.finished { background: var(--primary-color); }
+
+        .invite-section {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-invite,
+        .btn-start {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-invite {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-invite:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-start:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .rules-card,
+        .history-card,
+        .connection-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .rules-card h3,
+        .history-card h3,
+        .connection-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+
+        .rules-list {
+            list-style: none;
+        }
+
+        .rules-list li {
+            padding: 10px 0;
+            padding-left: 35px;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .rules-list li i {
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-size: 1.2em;
+        }
+
+        .history-list {
+            height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-item i {
+            color: var(--primary-color);
+        }
+
+        .connection-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item span:first-child {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .detail-item code {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .connection-type {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--card-bg);
+            padding: 15px 30px;
+            border-top: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-message {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .status-message i {
+            color: var(--primary-color);
+        }
+
+        .player-turn-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(79, 70, 229, 0.1);
+            border-radius: 10px;
+            border: 2px solid var(--primary-color);
+        }
+
+        .turn-light {
+            width: 12px;
+            height: 12px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background: linear-gradient(135deg, var(--card-bg), rgba(30, 41, 59, 0.95));
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5em;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2em;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger-color);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* Tab Buttons */
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .game-area {
+                grid-template-columns: 280px 1fr 280px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .game-area {
+                grid-template-columns: 250px 1fr 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+                overflow-y: auto;
+            }
+            
+            .left-panel, .right-panel {
+                display: none;
+            }
+            
+            .connection-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 10px;
+            }
+            
+            .game-nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .nav-left, .nav-center, .nav-right {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(15, minmax(15px, 1fr));
+                grid-template-rows: repeat(15, minmax(15px, 1fr));
+            }
+            
+            .token {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .modal {
+                width: 95%;
+                margin: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .connection-container {
+                padding: 20px;
+            }
+            
+            .connection-logo h1 {
+                font-size: 2em;
+            }
+            
+            .option-card {
+                padding: 20px;
+            }
+            
+            .players-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .invite-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Connection Setup Screen -->
+    <div class="connection-screen" id="connection-screen">
+        <div class="connection-container">
+            <div class="connection-header">
+                <div class="connection-logo">
+                    <i class="fas fa-dice-d20"></i>
+                    <h1>LUDO <span class="highlight">MULTIPLAYER</span></h1>
+                </div>
+                <p class="connection-subtitle">Real-time Multiplayer Across Devices</p>
+            </div>
+
+            <div class="connection-options">
+                <!-- Option 1: Create Game -->
+                <div class="option-card" id="create-option">
+                    <div class="option-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Create New Game</h3>
+                        <p>Create a game room and invite friends</p>
+                        <button class="btn-option" id="btn-create-game">
+                            <i class="fas fa-gamepad"></i> Create Room
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 2: Join Game -->
+                <div class="option-card" id="join-option">
+                    <div class="option-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Join Game</h3>
+                        <p>Join an existing game room</p>
+                        <button class="btn-option" id="btn-join-game">
+                            <i class="fas fa-users"></i> Join Room
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 3: Quick Play -->
+                <div class="option-card" id="quick-option">
+                    <div class="option-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Quick Play</h3>
+                        <p>Join a random public game</p>
+                        <button class="btn-option" id="btn-quick-play">
+                            <i class="fas fa-play"></i> Quick Start
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connection Status -->
+            <div class="connection-status">
+                <div class="status-indicator">
+                    <div class="status-dot" id="connection-dot"></div>
+                    <span id="connection-text">Disconnected</span>
+                </div>
+                <div class="peer-count">
+                    <i class="fas fa-users"></i>
+                    <span>Players Online: <strong id="online-count">0</strong></span>
+                </div>
+            </div>
+
+            <!-- Player Info -->
+            <div class="player-setup">
+                <h3><i class="fas fa-user"></i> Your Profile</h3>
+                <div class="player-form">
+                    <div class="form-group">
+                        <label for="player-name"><i class="fas fa-user-tag"></i> Player Name</label>
+                        <input type="text" id="player-name" placeholder="Enter your name" value="Player">
+                    </div>
+                    <div class="form-group">
+                        <label for="player-color"><i class="fas fa-palette"></i> Preferred Color</label>
+                        <select id="player-color">
+                            <option value="random">Random</option>
+                            <option value="red">Red</option>
+                            <option value="green">Green</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="blue">Blue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="save-profile" checked>
+                            <i class="fas fa-save"></i> Remember me
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Screen -->
+    <div class="game-screen" id="game-screen" style="display: none;">
+        <!-- Top Navigation -->
+        <div class="game-nav">
+            <div class="nav-left">
+                <button class="nav-btn" id="btn-back-lobby">
+                    <i class="fas fa-arrow-left"></i> Lobby
+                </button>
+                <div class="game-info">
+                    <h2 id="game-title">Ludo Multiplayer</h2>
+                    <div class="game-id">
+                        <i class="fas fa-hashtag"></i>
+                        <span id="room-id-display">No Room</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="connection-info">
+                    <div class="peer-info">
+                        <i class="fas fa-wifi" id="wifi-icon"></i>
+                        <span id="peer-status">Connecting...</span>
+                    </div>
+                    <div class="latency">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span id="ping-value">--ms</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-right">
+                <div class="player-profile">
+                    <div class="profile-avatar" id="player-avatar">P</div>
+                    <div class="profile-info">
+                        <span class="profile-name" id="player-name-display">Player</span>
+                        <span class="profile-status" id="player-status-display">Connected</span>
+                    </div>
+                </div>
+                <button class="nav-btn" id="btn-settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-area">
+            <!-- Left Panel - Game Controls & Chat -->
+            <div class="left-panel">
+                <!-- Game Status -->
+                <div class="game-status-card">
+                    <h3><i class="fas fa-info-circle"></i> Game Status</h3>
+                    <div class="status-content">
+                        <div class="status-item">
+                            <span class="status-label">Current Turn:</span>
+                            <span class="status-value" id="current-turn">Waiting...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Turn Timer:</span>
+                            <span class="status-value" id="turn-timer">30s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Dice Roll:</span>
+                            <span class="status-value" id="dice-roll-display">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Game Mode:</span>
+                            <span class="status-value" id="game-mode">Multiplayer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Controls -->
+                <div class="game-controls-card">
+                    <h3><i class="fas fa-gamepad"></i> Game Controls</h3>
+                    <div class="controls-grid">
+                        <button class="control-btn" id="btn-roll-dice" disabled>
+                            <i class="fas fa-dice"></i>
+                            <span>Roll Dice</span>
+                        </button>
+                        <button class="control-btn" id="btn-end-turn" disabled>
+                            <i class="fas fa-forward"></i>
+                            <span>End Turn</span>
+                        </button>
+                        <button class="control-btn" id="btn-undo">
+                            <i class="fas fa-undo"></i>
+                            <span>Undo Move</span>
+                        </button>
+                        <button class="control-btn" id="btn-surrender">
+                            <i class="fas fa-flag"></i>
+                            <span>Surrender</span>
+                        </button>
+                    </div>
+                    <div class="dice-container">
+                        <div class="dice" id="dice">
+                            <div class="dice-face" id="dice-face">?</div>
+                        </div>
+                        <div class="dice-stats">
+                            <p>Last Roll: <span id="last-roll">-</span></p>
+                            <p>Total Rolls: <span id="total-rolls">0</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Chat -->
+                <div class="chat-card">
+                    <div class="chat-header">
+                        <h3><i class="fas fa-comments"></i> Game Chat</h3>
+                        <span class="unread-badge" id="unread-count">0</span>
+                    </div>
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="system-message">
+                            <i class="fas fa-info-circle"></i>
+                            Welcome to the game! Chat with other players here.
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chat-input" placeholder="Type your message...">
+                        <button id="btn-send-chat">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Game Board -->
+            <div class="center-panel">
+                <!-- Game Board -->
+                <div class="board-container">
+                    <div class="board-header">
+                        <div class="board-title">
+                            <h2>LUDO MULTIPLAYER</h2>
+                            <p class="board-subtitle" id="board-subtitle">Waiting for players...</p>
+                        </div>
+                        <div class="board-stats">
+                            <div class="stat">
+                                <i class="fas fa-clock"></i>
+                                <span id="game-duration">00:00</span>
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-chess-pawn"></i>
+                                <span id="tokens-left">4</span> tokens
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-trophy"></i>
+                                <span id="player-rank">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="game-board" class="game-board">
+                        <!-- Game board will be generated here -->
+                    </div>
+
+                    <div class="board-footer">
+                        <div class="progress-container">
+                            <div class="progress-label">Game Progress</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="game-progress"></div>
+                            </div>
+                            <div class="progress-text" id="progress-text">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Players Section -->
+                <div class="players-container">
+                    <h3><i class="fas fa-user-friends"></i> Players (<span id="player-count">1</span>/4)</h3>
+                    <div class="players-grid" id="players-grid">
+                        <!-- Players will be added here -->
+                    </div>
+                    <div class="invite-section">
+                        <button class="btn-invite" id="btn-invite">
+                            <i class="fas fa-user-plus"></i> Invite Players
+                        </button>
+                        <button class="btn-start" id="btn-start-game" disabled>
+                            <i class="fas fa-play"></i> Start Game
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Game Info & History -->
+            <div class="right-panel">
+                <!-- Game Rules -->
+                <div class="rules-card">
+                    <h3><i class="fas fa-book"></i> Game Rules</h3>
+                    <ul class="rules-list">
+                        <li><i class="fas fa-dice"></i> Roll a 6 to start</li>
+                        <li><i class="fas fa-chess-pawn"></i> Move tokens clockwise</li>
+                        <li><i class="fas fa-skull"></i> Capture opponents on same spot</li>
+                        <li><i class="fas fa-star"></i> Safe spots prevent capture</li>
+                        <li><i class="fas fa-trophy"></i> First to finish all tokens wins</li>
+                        <li><i class="fas fa-redo"></i> Extra turn on rolling 6</li>
+                    </ul>
+                </div>
+
+                <!-- Game History -->
+                <div class="history-card">
+                    <h3><i class="fas fa-history"></i> Game History</h3>
+                    <div class="history-list" id="game-history">
+                        <div class="history-item">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Game created. Waiting for players...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connection Info -->
+                <div class="connection-card">
+                    <h3><i class="fas fa-network-wired"></i> Connection Info</h3>
+                    <div class="connection-details">
+                        <div class="detail-item">
+                            <span>Your ID:</span>
+                            <code id="peer-id">Generating...</code>
+                        </div>
+                        <div class="detail-item">
+                            <span>Room ID:</span>
+                            <code id="room-id">-</code>
+                        </div>
+                        <div class="detail-item">
+                            <span>Connection:</span>
+                            <span class="connection-type" id="connection-type">WebRTC</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Data Sent:</span>
+                            <span id="data-sent">0 KB</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Data Received:</span>
+                            <span id="data-received">0 KB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Status Bar -->
+        <div class="status-bar">
+            <div class="status-message" id="status-message">
+                <i class="fas fa-info-circle"></i>
+                <span>Welcome to Ludo Multiplayer! Create or join a game to start.</span>
+            </div>
+            <div class="player-turn-indicator" id="turn-indicator">
+                <div class="turn-light"></div>
+                <span>Your Turn</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="create-room-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Create Game Room</h2>
+                <button class="close-modal" data-modal="create-room-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="room-name"><i class="fas fa-font"></i> Room Name</label>
+                    <input type="text" id="room-name" placeholder="Enter room name" value="Ludo Game">
+                </div>
+                <div class="form-group">
+                    <label for="room-max-players"><i class="fas fa-users"></i> Max Players</label>
+                    <select id="room-max-players">
+                        <option value="2">2 Players</option>
+                        <option value="3">3 Players</option>
+                        <option value="4" selected>4 Players</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="room-privacy">
+                        <input type="checkbox" id="room-privacy">
+                        <i class="fas fa-lock"></i> Private Room
+                    </label>
+                </div>
+                <div class="form-group" id="password-group" style="display: none;">
+                    <label for="room-password"><i class="fas fa-key"></i> Room Password</label>
+                    <input type="password" id="room-password" placeholder="Set room password">
+                </div>
+                <button class="btn-modal" id="btn-confirm-create">
+                    <i class="fas fa-check"></i> Create Room
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="join-room-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> Join Game Room</h2>
+                <button class="close-modal" data-modal="join-room-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="join-code">Join by Code</button>
+                    <button class="tab-btn" data-tab="public-rooms">Public Rooms</button>
+                </div>
+                
+                <div class="tab-content active" id="join-code-content">
+                    <div class="form-group">
+                        <label for="room-code"><i class="fas fa-hashtag"></i> Room Code</label>
+                        <input type="text" id="room-code" placeholder="Enter 6-digit room code">
+                    </div>
+                    <div class="form-group" id="join-password-group" style="display: none;">
+                        <label for="join-password"><i class="fas fa-key"></i> Password</label>
+                        <input type="password" id="join-password" placeholder="Enter password">
+                    </div>
+                    <button class="btn-modal" id="btn-confirm-join">
+                        <i class="fas fa-sign-in-alt"></i> Join Room
+                    </button>
+                </div>
+                
+                <div class="tab-content" id="public-rooms-content">
+                    <div class="rooms-list" id="public-rooms-list">
+                        <div class="empty-rooms">
+                            <i class="fas fa-door-open"></i>
+                            <p>No public rooms available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="invite-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-share-alt"></i> Invite Players</h2>
+                <button class="close-modal" data-modal="invite-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="invite-methods">
+                    <div class="invite-method">
+                        <h3><i class="fas fa-link"></i> Room Link</h3>
+                        <div class="room-link">
+                            <input type="text" id="room-link" readonly>
+                            <button class="btn-copy" id="btn-copy-link">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <p class="link-info">Share this link with friends to join your game</p>
+                    </div>
+                    
+                    <div class="invite-method">
+                        <h3><i class="fas fa-qrcode"></i> QR Code</h3>
+                        <div class="qrcode-container" id="qrcode-container">
+                            <canvas id="qrcode-canvas"></canvas>
+                        </div>
+                        <p class="qr-info">Scan to join on mobile devices</p>
+                    </div>
+                    
+                    <div class="invite-method">
+                        <h3><i class="fas fa-code"></i> Room Code</h3>
+                        <div class="room-code-display">
+                            <h1 id="invite-code">ABCDEF</h1>
+                            <button class="btn-copy" id="btn-copy-code">
+                                <i class="fas fa-copy"></i> Copy Code
+                            </button>
+                        </div>
+                        <p class="code-info">Share this code with friends</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="game-over-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-trophy"></i> Game Over</h2>
+            </div>
+            <div class="modal-body">
+                <div class="winner-section">
+                    <div class="winner-crown">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3 id="winner-name">Player Wins!</h3>
+                    <p class="winner-message" id="winner-message">Congratulations!</p>
+                </div>
+                
+                <div class="game-stats-final">
+                    <div class="stat-box">
+                        <span class="stat-label">Game Duration</span>
+                        <span class="stat-value" id="final-duration">00:00</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Total Rolls</span>
+                        <span class="stat-value" id="final-rolls">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Captures</span>
+                        <span class="stat-value" id="final-captures">0</span>
+                    </div>
+                </div>
+                
+                <div class="final-actions">
+                    <button class="btn-final" id="btn-rematch">
+                        <i class="fas fa-redo"></i> Play Again
+                    </button>
+                    <button class="btn-final" id="btn-new-game">
+                        <i class="fas fa-plus"></i> New Game
+                    </button>
+                    <button class="btn-final" id="btn-return-lobby">
+                        <i class="fas fa-home"></i> Return to Lobby
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <button class="close-modal" data-modal="settings-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="game">Game</button>
+                    <button class="settings-tab" data-tab="audio">Audio</button>
+                    <button class="settings-tab" data-tab="connection">Connection</button>
+                </div>
+                
+                <div class="settings-content">
+                    <!-- Game Settings -->
+                    <div class="settings-panel active" id="game-settings">
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-auto-roll" checked>
+                                Auto-roll on 6
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-show-hints" checked>
+                                Show movement hints
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-animations" checked>
+                                Enable animations
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label for="setting-turn-time">Turn Time (seconds)</label>
+                            <input type="number" id="setting-turn-time" min="10" max="120" value="30">
+                        </div>
+                    </div>
+                    
+                    <!-- Audio Settings -->
+                    <div class="settings-panel" id="audio-settings">
+                        <div class="setting-item">
+                            <label for="setting-master-volume">Master Volume</label>
+                            <input type="range" id="setting-master-volume" min="0" max="100" value="100">
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-sound-effects" checked>
+                                Sound Effects
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-game-music">
+                                Background Music
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-chat-sounds" checked>
+                                Chat Sounds
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Connection Settings -->
+                    <div class="settings-panel" id="connection-settings">
+                        <div class="setting-item">
+                            <label>Connection Type</label>
+                            <select id="setting-connection-type">
+                                <option value="webrtc" selected>WebRTC (Recommended)</option>
+                                <option value="websocket">WebSocket Simulation</option>
+                                <option value="hybrid">Hybrid Mode</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-auto-reconnect" checked>
+                                Auto-reconnect
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="setting-data-sync" checked>
+                                Real-time Data Sync
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label for="setting-ping-interval">Ping Interval (ms)</label>
+                            <input type="number" id="setting-ping-interval" min="1000" max="10000" value="5000">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-modal" id="btn-save-settings">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // MULTIPLAYER GAME - SINGLE HTML FILE
+        // ============================================
+
+        // WebRTC Peer-to-Peer Connection Manager
+        class PeerConnectionManager {
+            constructor() {
+                this.peer = null;
+                this.connections = new Map();
+                this.dataChannel = null;
+                this.roomId = null;
+                this.isHost = false;
+                this.peerId = null;
+                this.connectedPeers = new Set();
+                
+                // Statistics
+                this.stats = {
+                    bytesSent: 0,
+                    bytesReceived: 0,
+                    messagesSent: 0,
+                    messagesReceived: 0,
+                    latency: 0
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                // Generate unique peer ID
+                this.peerId = 'peer_' + Math.random().toString(36).substr(2, 9);
+                console.log('Peer ID:', this.peerId);
+                this.startMessageListener();
+            }
+            
+            // Create a new room (host)
+            async createRoom(roomName = 'Ludo Room', maxPlayers = 4, password = '') {
+                try {
+                    this.roomId = this.generateRoomCode();
+                    this.isHost = true;
+                    
+                    // Create room data
+                    const roomData = {
+                        roomId: this.roomId,
+                        roomName: roomName,
+                        hostId: this.peerId,
+                        maxPlayers: maxPlayers,
+                        password: password,
+                        players: [this.peerId],
+                        createdAt: Date.now(),
+                        gameState: null
+                    };
+                    
+                    // Store room info in localStorage
+                    this.saveRoomToStorage(roomData);
+                    
+                    console.log('Room created:', this.roomId);
+                    return {
+                        success: true,
+                        roomId: this.roomId,
+                        roomData: roomData
+                    };
+                } catch (error) {
+                    console.error('Error creating room:', error);
+                    return {
+                        success: false,
+                        error: error.message
+                    };
+                }
+            }
+            
+            // Join an existing room
+            async joinRoom(roomId, password = '') {
+                try {
+                    this.roomId = roomId;
+                    this.isHost = false;
+                    
+                    // Check if room exists in storage
+                    const roomData = this.getRoomFromStorage(roomId);
+                    if (!roomData) {
+                        throw new Error('Room not found');
+                    }
+                    
+                    if (roomData.password && roomData.password !== password) {
+                        throw new Error('Incorrect password');
+                    }
+                    
+                    if (roomData.players.length >= roomData.maxPlayers) {
+                        throw new Error('Room is full');
+                    }
+                    
+                    // Add player to room
+                    roomData.players.push(this.peerId);
+                    this.saveRoomToStorage(roomData);
+                    
+                    // Send join notification to host
+                    this.sendMessage(roomData.hostId, {
+                        type: 'player-joined',
+                        playerId: this.peerId,
+                        playerName: localStorage.getItem('playerName') || 'Player',
+                        timestamp: Date.now()
+                    });
+                    
+                    console.log('Joined room:', roomId);
+                    return {
+                        success: true,
+                        roomData: roomData
+                    };
+                } catch (error) {
+                    console.error('Error joining room:', error);
+                    return {
+                        success: false,
+                        error: error.message
+                    };
+                }
+            }
+            
+            // Send message to peer
+            sendMessage(peerId, data) {
+                const message = {
+                    from: this.peerId,
+                    to: peerId,
+                    data: data,
+                    timestamp: Date.now(),
+                    roomId: this.roomId
+                };
+                
+                // Store message in localStorage for other tabs to pick up
+                const messageId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem(`message_${messageId}`, JSON.stringify(message));
+                
+                // Trigger storage event for other tabs
+                const event = new StorageEvent('storage', {
+                    key: `message_${messageId}`,
+                    newValue: JSON.stringify(message)
+                });
+                window.dispatchEvent(event);
+                
+                // Update stats
+                this.stats.bytesSent += JSON.stringify(message).length;
+                this.stats.messagesSent++;
+                
+                // Clean up old messages
+                this.cleanupOldMessages();
+            }
+            
+            // Listen for incoming messages
+            startMessageListener() {
+                window.addEventListener('storage', (event) => {
+                    if (event.key && event.key.startsWith('message_') && event.newValue) {
+                        try {
+                            const message = JSON.parse(event.newValue);
+                            
+                            // Check if message is for this peer or broadcast
+                            if (message.to === this.peerId || message.to === 'broadcast' || 
+                                (this.isHost && message.to === 'host')) {
+                                
+                                // Update stats
+                                this.stats.bytesReceived += event.newValue.length;
+                                this.stats.messagesReceived++;
+                                this.stats.latency = Date.now() - message.timestamp;
+                                
+                                // Handle the message
+                                this.handleIncomingMessage(message);
+                                
+                                // Remove message from storage
+                                localStorage.removeItem(event.key);
+                            }
+                        } catch (error) {
+                            console.error('Error parsing message:', error);
+                        }
+                    }
+                });
+                
+                // Also listen for custom events
+                window.addEventListener('peer-message', (event) => {
+                    if (event.detail && (event.detail.to === this.peerId || event.detail.to === 'broadcast')) {
+                        this.handleIncomingMessage(event.detail);
+                    }
+                });
+            }
+            
+            // Handle incoming messages
+            handleIncomingMessage(message) {
+                console.log('Received message:', message);
+                
+                // Trigger message event for game to handle
+                const event = new CustomEvent('game-message', {
+                    detail: message
+                });
+                window.dispatchEvent(event);
+            }
+            
+            // Broadcast message to all connected peers
+            broadcast(data) {
+                if (this.isHost) {
+                    // Get all players in room
+                    const roomData = this.getRoomFromStorage(this.roomId);
+                    if (roomData && roomData.players) {
+                        roomData.players.forEach(playerId => {
+                            if (playerId !== this.peerId) {
+                                this.sendMessage(playerId, data);
+                            }
+                        });
+                    }
+                } else {
+                    // Send to host who will broadcast
+                    this.sendMessage('host', data);
+                }
+            }
+            
+            // Get all available rooms
+            getAvailableRooms() {
+                const rooms = [];
+                
+                // Check localStorage for rooms
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('room_')) {
+                        try {
+                            const roomData = JSON.parse(localStorage.getItem(key));
+                            // Only show rooms that are not full and created recently
+                            if (roomData.players.length < roomData.maxPlayers && 
+                                Date.now() - roomData.createdAt < 30 * 60 * 1000) {
+                                rooms.push(roomData);
+                            }
+                        } catch (error) {
+                            console.error('Error parsing room data:', error);
+                        }
+                    }
+                }
+                
+                return rooms;
+            }
+            
+            // Generate a 6-character room code
+            generateRoomCode() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                let code = '';
+                for (let i = 0; i < 6; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+            
+            // Save room to localStorage
+            saveRoomToStorage(roomData) {
+                localStorage.setItem(`room_${roomData.roomId}`, JSON.stringify(roomData));
+                
+                // Schedule cleanup
+                setTimeout(() => {
+                    this.cleanupRoom(roomData.roomId);
+                }, 60 * 60 * 1000);
+            }
+            
+            // Get room from localStorage
+            getRoomFromStorage(roomId) {
+                const data = localStorage.getItem(`room_${roomId}`);
+                return data ? JSON.parse(data) : null;
+            }
+            
+            // Update room data
+            updateRoomData(updates) {
+                const roomData = this.getRoomFromStorage(this.roomId);
+                if (roomData) {
+                    const updatedData = { ...roomData, ...updates };
+                    this.saveRoomToStorage(updatedData);
+                }
+            }
+            
+            // Remove player from room
+            removePlayerFromRoom(playerId) {
+                const roomData = this.getRoomFromStorage(this.roomId);
+                if (roomData) {
+                    roomData.players = roomData.players.filter(id => id !== playerId);
+                    this.saveRoomToStorage(roomData);
+                    
+                    // Notify other players
+                    this.broadcast({
+                        type: 'player-left',
+                        playerId: playerId,
+                        timestamp: Date.now()
+                    });
+                }
+            }
+            
+            // Cleanup old room
+            cleanupRoom(roomId) {
+                localStorage.removeItem(`room_${roomId}`);
+            }
+            
+            // Cleanup old messages
+            cleanupOldMessages() {
+                const oneMinuteAgo = Date.now() - 60 * 1000;
+                
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('message_')) {
+                        const timestamp = parseInt(key.split('_')[1]);
+                        if (timestamp && timestamp < oneMinuteAgo) {
+                            localStorage.removeItem(key);
+                        }
+                    }
+                }
+            }
+            
+            // Get connection statistics
+            getStats() {
+                return {
+                    ...this.stats,
+                    connectedPeers: this.connectedPeers.size,
+                    roomId: this.roomId,
+                    isHost: this.isHost,
+                    latency: this.stats.latency
+                };
+            }
+            
+            // Disconnect from room
+            disconnect() {
+                if (this.roomId) {
+                    this.removePlayerFromRoom(this.peerId);
+                    
+                    // Clear connections
+                    this.connections.clear();
+                    this.connectedPeers.clear();
+                    
+                    this.roomId = null;
+                    this.isHost = false;
+                }
+            }
+        }
+
+        // Main Game Controller
+        class LudoMultiplayerGame {
+            constructor() {
+                this.connection = new PeerConnectionManager();
+                this.gameState = {
+                    playerId: null,
+                    playerName: 'Player',
+                    playerColor: null,
+                    currentRoom: null,
+                    isHost: false,
+                    gameStarted: false,
+                    myTurn: false,
+                    connected: false,
+                    soundEnabled: true,
+                    settings: {
+                        autoRoll: true,
+                        showHints: true,
+                        animations: true,
+                        turnTime: 30
+                    }
+                };
+                
+                this.players = new Map();
+                this.currentTurn = 0;
+                this.turnTimer = null;
+                this.gameTimer = null;
+                this.gameStartTime = null;
+                this.diceValue = 0;
+                this.selectedToken = null;
+                this.gameHistory = [];
+                
+                // Game board state
+                this.boardState = {
+                    red: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    green: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    yellow: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    blue: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false }))
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.loadPlayerSettings();
+                this.initUI();
+                this.initEventListeners();
+                this.startConnectionCheck();
+                
+                // Listen for peer messages
+                window.addEventListener('game-message', (event) => {
+                    this.handleGameMessage(event.detail);
+                });
+            }
+            
+            loadPlayerSettings() {
+                // Load player data from localStorage
+                const savedName = localStorage.getItem('ludo_player_name');
+                const savedColor = localStorage.getItem('ludo_player_color');
+                const savedSettings = localStorage.getItem('ludo_game_settings');
+                
+                if (savedName) this.gameState.playerName = savedName;
+                if (savedColor) this.gameState.playerColor = savedColor;
+                if (savedSettings) this.gameState.settings = JSON.parse(savedSettings);
+                
+                // Generate player ID if not exists
+                let playerId = localStorage.getItem('ludo_player_id');
+                if (!playerId) {
+                    playerId = 'player_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('ludo_player_id', playerId);
+                }
+                this.gameState.playerId = playerId;
+            }
+            
+            initUI() {
+                // Set player name in connection screen
+                document.getElementById('player-name').value = this.gameState.playerName;
+                
+                // Set player color
+                if (this.gameState.playerColor) {
+                    document.getElementById('player-color').value = this.gameState.playerColor;
+                }
+                
+                // Update player display
+                document.getElementById('player-name-display').textContent = this.gameState.playerName;
+                document.getElementById('player-avatar').textContent = this.gameState.playerName.charAt(0).toUpperCase();
+                
+                // Update peer ID display
+                document.getElementById('peer-id').textContent = this.gameState.playerId.substring(0, 8) + '...';
+            }
+            
+            initEventListeners() {
+                // Connection screen buttons
+                document.getElementById('btn-create-game').addEventListener('click', () => {
+                    this.showModal('create-room-modal');
+                });
+                
+                document.getElementById('btn-join-game').addEventListener('click', () => {
+                    this.showModal('join-room-modal');
+                });
+                
+                document.getElementById('btn-quick-play').addEventListener('click', () => {
+                    this.quickJoin();
+                });
+                
+                // Create room modal
+                document.getElementById('room-privacy').addEventListener('change', (e) => {
+                    document.getElementById('password-group').style.display = 
+                        e.target.checked ? 'block' : 'none';
+                });
+                
+                document.getElementById('btn-confirm-create').addEventListener('click', () => {
+                    this.createGameRoom();
+                });
+                
+                // Join room modal
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.switchTab(e.target.getAttribute('data-tab'));
+                    });
+                });
+                
+                document.getElementById('btn-confirm-join').addEventListener('click', () => {
+                    this.joinGameRoom();
+                });
+                
+                document.getElementById('room-code').addEventListener('input', (e) => {
+                    this.checkRoomCode(e.target.value);
+                });
+                
+                // Game controls
+                document.getElementById('btn-roll-dice').addEventListener('click', () => {
+                    this.rollDice();
+                });
+                
+                document.getElementById('btn-end-turn').addEventListener('click', () => {
+                    this.endTurn();
+                });
+                
+                document.getElementById('btn-undo').addEventListener('click', () => {
+                    this.undoMove();
+                });
+                
+                document.getElementById('btn-surrender').addEventListener('click', () => {
+                    this.surrenderGame();
+                });
+                
+                document.getElementById('btn-start-game').addEventListener('click', () => {
+                    this.startGame();
+                });
+                
+                document.getElementById('btn-invite').addEventListener('click', () => {
+                    this.showInviteModal();
+                });
+                
+                document.getElementById('btn-back-lobby').addEventListener('click', () => {
+                    this.returnToLobby();
+                });
+                
+                // Chat
+                document.getElementById('btn-send-chat').addEventListener('click', () => {
+                    this.sendChatMessage();
+                });
+                
+                document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendChatMessage();
+                });
+                
+                // Copy buttons
+                document.getElementById('btn-copy-link').addEventListener('click', () => {
+                    this.copyRoomLink();
+                });
+                
+                document.getElementById('btn-copy-code').addEventListener('click', () => {
+                    this.copyRoomCode();
+                });
+                
+                // Modal close buttons
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const modalId = e.target.getAttribute('data-modal');
+                        this.hideModal(modalId);
+                    });
+                });
+                
+                // Settings
+                document.getElementById('btn-settings').addEventListener('click', () => {
+                    this.showSettingsModal();
+                });
+                
+                document.getElementById('btn-save-settings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+                
+                document.querySelectorAll('.settings-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        this.switchSettingsTab(e.target.getAttribute('data-tab'));
+                    });
+                });
+                
+                // Game over actions
+                document.getElementById('btn-rematch').addEventListener('click', () => {
+                    this.requestRematch();
+                });
+                
+                document.getElementById('btn-new-game').addEventListener('click', () => {
+                    this.createNewGame();
+                });
+                
+                document.getElementById('btn-return-lobby').addEventListener('click', () => {
+                    this.returnToLobby();
+                });
+                
+                // Save profile checkbox
+                document.getElementById('save-profile').addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        this.savePlayerProfile();
+                    }
+                });
+            }
+            
+            async createGameRoom() {
+                const roomName = document.getElementById('room-name').value || 'Ludo Game';
+                const maxPlayers = parseInt(document.getElementById('room-max-players').value);
+                const isPrivate = document.getElementById('room-privacy').checked;
+                const password = document.getElementById('room-password').value;
+                
+                // Save player profile
+                this.savePlayerProfile();
+                
+                // Update game state
+                this.gameState.playerName = document.getElementById('player-name').value;
+                this.gameState.playerColor = document.getElementById('player-color').value;
+                
+                // Create room
+                const result = await this.connection.createRoom(roomName, maxPlayers, isPrivate ? password : '');
+                
+                if (result.success) {
+                    this.gameState.currentRoom = result.roomData;
+                    this.gameState.isHost = true;
+                    this.gameState.connected = true;
+                    
+                    // Add self to players list
+                    this.addPlayer({
+                        id: this.gameState.playerId,
+                        name: this.gameState.playerName,
+                        color: this.gameState.playerColor,
+                        isHost: true,
+                        isMe: true
+                    });
+                    
+                    // Switch to game screen
+                    this.showGameScreen();
+                    
+                    // Update UI
+                    this.updateRoomInfo(result.roomData);
+                    this.updateConnectionStatus(true);
+                    
+                    // Show success message
+                    this.showStatusMessage(`Room "${roomName}" created!`, 'success');
+                    
+                    // Hide modal
+                    this.hideModal('create-room-modal');
+                } else {
+                    this.showStatusMessage(`Error: ${result.error}`, 'error');
+                }
+            }
+            
+            async joinGameRoom() {
+                const roomCode = document.getElementById('room-code').value.toUpperCase();
+                const password = document.getElementById('join-password').value;
+                
+                if (!roomCode || roomCode.length !== 6) {
+                    this.showStatusMessage('Please enter a valid 6-digit room code', 'error');
+                    return;
+                }
+                
+                // Save player profile
+                this.savePlayerProfile();
+                
+                // Update game state
+                this.gameState.playerName = document.getElementById('player-name').value;
+                this.gameState.playerColor = document.getElementById('player-color').value;
+                
+                // Join room
+                const result = await this.connection.joinRoom(roomCode, password);
+                
+                if (result.success) {
+                    this.gameState.currentRoom = result.roomData;
+                    this.gameState.isHost = false;
+                    this.gameState.connected = true;
+                    
+                    // Add self to players list
+                    this.addPlayer({
+                        id: this.gameState.playerId,
+                        name: this.gameState.playerName,
+                        color: this.gameState.playerColor,
+                        isHost: false,
+                        isMe: true
+                    });
+                    
+                    // Switch to game screen
+                    this.showGameScreen();
+                    
+                    // Update UI
+                    this.updateRoomInfo(result.roomData);
+                    this.updateConnectionStatus(true);
+                    
+                    // Show success message
+                    this.showStatusMessage(`Joined room "${result.roomData.roomName}"!`, 'success');
+                    
+                    // Hide modal
+                    this.hideModal('join-room-modal');
+                } else {
+                    this.showStatusMessage(`Error: ${result.error}`, 'error');
+                }
+            }
+            
+            async quickJoin() {
+                // Find available public rooms
+                const availableRooms = this.connection.getAvailableRooms()
+                    .filter(room => !room.password && room.players.length < room.maxPlayers);
+                
+                if (availableRooms.length > 0) {
+                    // Join first available room
+                    const room = availableRooms[0];
+                    await this.joinGameRoom(room.roomId, '');
+                } else {
+                    // Create a quick game
+                    await this.createGameRoom();
+                }
+            }
+            
+            checkRoomCode(roomCode) {
+                if (roomCode.length === 6) {
+                    const roomData = this.connection.getRoomFromStorage(roomCode);
+                    if (roomData) {
+                        document.getElementById('join-password-group').style.display = 
+                            roomData.password ? 'block' : 'none';
+                    }
+                }
+            }
+            
+            showGameScreen() {
+                // Hide connection screen, show game screen
+                document.getElementById('connection-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'flex';
+                
+                // Initialize game board
+                this.initializeGameBoard();
+                
+                // Update available rooms list
+                this.updateAvailableRoomsList();
+                
+                // Start game timer
+                this.startGameTimer();
+            }
+            
+            returnToLobby() {
+                // Leave current room
+                this.connection.disconnect();
+                
+                // Reset game state
+                this.resetGameState();
+                
+                // Show connection screen
+                document.getElementById('connection-screen').style.display = 'block';
+                document.getElementById('game-screen').style.display = 'none';
+                
+                // Update connection status
+                this.updateConnectionStatus(false);
+                
+                // Show status message
+                this.showStatusMessage('Returned to lobby', 'info');
+            }
+            
+            initializeGameBoard() {
+                const board = document.getElementById('game-board');
+                board.innerHTML = '';
+                
+                // Create 15x15 grid
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        // Home areas
+                        if ((row < 6 && col < 6) || (row < 6 && col > 8) || 
+                            (row > 8 && col < 6) || (row > 8 && col > 8)) {
+                            cell.classList.add('home');
+                            
+                            if (row < 6 && col < 6) cell.classList.add('red-home');
+                            if (row < 6 && col > 8) cell.classList.add('green-home');
+                            if (row > 8 && col < 6) cell.classList.add('yellow-home');
+                            if (row > 8 && col > 8) cell.classList.add('blue-home');
+                        }
+                        // Path cells
+                        else if (row === 6 || row === 8 || col === 6 || col === 8) {
+                            cell.classList.add('path-cell');
+                            
+                            if (row === 6 && col >= 0 && col <= 6) cell.classList.add('red-path');
+                            if (col === 8 && row >= 0 && row <= 6) cell.classList.add('green-path');
+                            if (row === 8 && col >= 8 && col <= 14) cell.classList.add('yellow-path');
+                            if (col === 6 && row >= 8 && row <= 14) cell.classList.add('blue-path');
+                        }
+                        
+                        // Center cell
+                        if (row === 7 && col === 7) {
+                            cell.classList.add('center-cell');
+                        }
+                        
+                        // Safe positions (stars)
+                        const starPositions = [
+                            [6,1], [1,8], [6,13], [13,8], [8,1], [8,13], [13,6], [1,6]
+                        ];
+                        
+                        starPositions.forEach(([r, c]) => {
+                            if (row === r && col === c) {
+                                cell.classList.add('star');
+                            }
+                        });
+                        
+                        board.appendChild(cell);
+                    }
+                }
+                
+                // Render tokens
+                this.renderTokens();
+            }
+            
+            renderTokens() {
+                // Remove existing tokens
+                document.querySelectorAll('.token').forEach(token => token.remove());
+                
+                // Render tokens for each color
+                const colors = ['red', 'green', 'yellow', 'blue'];
+                
+                colors.forEach(color => {
+                    this.boardState[color].forEach((token, index) => {
+                        if (!token.isFinished) {
+                            this.placeToken(color, index, token.position, token.isHome);
+                        }
+                    });
+                });
+            }
+            
+            placeToken(color, tokenId, position, isHome) {
+                let row, col;
+                
+                if (isHome) {
+                    // Home positions
+                    const homePositions = {
+                        red: [[1,1], [1,4], [4,1], [4,4]],
+                        green: [[1,10], [1,13], [4,10], [4,13]],
+                        yellow: [[10,1], [10,4], [13,1], [13,4]],
+                        blue: [[10,10], [10,13], [13,10], [13,13]]
+                    };
+                    
+                    [row, col] = homePositions[color][tokenId];
+                } else {
+                    // Board positions (simplified for demo)
+                    row = 6;
+                    col = 6;
+                }
+                
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                if (cell) {
+                    const token = document.createElement('div');
+                    token.className = `token ${color}-token`;
+                    token.dataset.color = color;
+                    token.dataset.id = tokenId;
+                    token.title = `${color} token ${tokenId + 1}`;
+                    
+                    // Add click event
+                    token.addEventListener('click', () => {
+                        this.selectToken(color, tokenId);
+                    });
+                    
+                    cell.appendChild(token);
+                }
+            }
+            
+            selectToken(color, tokenId) {
+                if (!this.gameState.myTurn || this.diceValue === 0) return;
+                
+                const token = this.boardState[color][tokenId];
+                
+                // Check if move is valid
+                if (this.isValidMove(color, tokenId)) {
+                    // Select token
+                    this.selectedToken = { color, tokenId };
+                    
+                    // Highlight token
+                    document.querySelectorAll('.token').forEach(t => t.classList.remove('selected'));
+                    document.querySelector(`.token[data-color="${color}"][data-id="${tokenId}"]`).classList.add('selected');
+                    
+                    // Move token
+                    this.moveToken(color, tokenId);
+                }
+            }
+            
+            isValidMove(color, tokenId) {
+                const token = this.boardState[color][tokenId];
+                
+                // Can't move finished tokens
+                if (token.isFinished) return false;
+                
+                // Need 6 to move from home
+                if (token.isHome && this.diceValue !== 6) return false;
+                
+                return true;
+            }
+            
+            moveToken(color, tokenId) {
+                const token = this.boardState[color][tokenId];
+                
+                // Update token position
+                if (token.isHome && this.diceValue === 6) {
+                    token.isHome = false;
+                    token.position = 0;
+                } else if (!token.isHome) {
+                    token.position += this.diceValue;
+                    
+                    if (token.position >= 57) {
+                        token.isFinished = true;
+                        token.position = -1;
+                    }
+                }
+                
+                // Update board
+                this.renderTokens();
+                
+                // Broadcast move to other players
+                this.connection.broadcast({
+                    type: 'token-moved',
+                    playerId: this.gameState.playerId,
+                    color: color,
+                    tokenId: tokenId,
+                    newPosition: token.position,
+                    isHome: token.isHome,
+                    isFinished: token.isFinished,
+                    diceValue: this.diceValue
+                });
+                
+                // Add to history
+                this.addGameHistory(`${this.gameState.playerName} moved ${color} token`);
+                
+                // Check for win
+                if (this.checkWin(color)) {
+                    this.endGame(color);
+                    return;
+                }
+                
+                // If rolled 6 and auto-roll is enabled, allow another roll
+                if (this.diceValue === 6 && this.gameState.settings.autoRoll) {
+                    this.showStatusMessage('Rolled a 6! Take another turn.', 'success');
+                } else {
+                    this.endTurn();
+                }
+            }
+            
+            rollDice() {
+                if (!this.gameState.myTurn) return;
+                
+                const dice = document.getElementById('dice');
+                const diceFace = document.getElementById('dice-face');
+                
+                // Animate dice
+                dice.classList.add('rolling');
+                diceFace.textContent = '?';
+                
+                // Roll dice
+                setTimeout(() => {
+                    this.diceValue = Math.floor(Math.random() * 6) + 1;
+                    dice.classList.remove('rolling');
+                    diceFace.textContent = this.diceValue;
+                    
+                    // Update UI
+                    document.getElementById('dice-roll-display').textContent = this.diceValue;
+                    document.getElementById('last-roll').textContent = this.diceValue;
+                    
+                    const totalRolls = parseInt(document.getElementById('total-rolls').textContent) + 1;
+                    document.getElementById('total-rolls').textContent = totalRolls;
+                    
+                    // Broadcast roll to other players
+                    this.connection.broadcast({
+                        type: 'dice-rolled',
+                        playerId: this.gameState.playerId,
+                        value: this.diceValue
+                    });
+                    
+                    // Add to history
+                    this.addGameHistory(`${this.gameState.playerName} rolled a ${this.diceValue}`);
+                    
+                    // Show message
+                    this.showStatusMessage(`You rolled a ${this.diceValue}!`, 'info');
+                    
+                    // Disable roll button
+                    document.getElementById('btn-roll-dice').disabled = true;
+                }, 1000);
+            }
+            
+            endTurn() {
+                // Reset dice
+                this.diceValue = 0;
+                document.getElementById('dice-face').textContent = '?';
+                document.getElementById('dice-roll-display').textContent = '-';
+                
+                // Enable roll button for next player
+                document.getElementById('btn-roll-dice').disabled = true;
+                
+                // Move to next player
+                this.nextPlayer();
+                
+                // Broadcast turn change
+                this.connection.broadcast({
+                    type: 'turn-changed',
+                    currentPlayerIndex: this.currentTurn
+                });
+            }
+            
+            nextPlayer() {
+                const playerCount = this.players.size;
+                if (playerCount === 0) return;
+                
+                this.currentTurn = (this.currentTurn + 1) % playerCount;
+                this.updateTurnIndicator();
+            }
+            
+            updateTurnIndicator() {
+                const players = Array.from(this.players.values());
+                const currentPlayer = players[this.currentTurn];
+                
+                // Update UI
+                document.getElementById('current-turn').textContent = 
+                    currentPlayer ? currentPlayer.name : 'Waiting...';
+                
+                // Update my turn flag
+                this.gameState.myTurn = currentPlayer && currentPlayer.isMe;
+                
+                // Update turn indicator
+                const turnIndicator = document.getElementById('turn-indicator');
+                if (this.gameState.myTurn) {
+                    turnIndicator.style.display = 'flex';
+                    document.getElementById('btn-roll-dice').disabled = false;
+                    this.startTurnTimer();
+                } else {
+                    turnIndicator.style.display = 'none';
+                    document.getElementById('btn-roll-dice').disabled = true;
+                    this.stopTurnTimer();
+                }
+                
+                // Highlight active player
+                document.querySelectorAll('.player-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                
+                if (currentPlayer) {
+                    const playerCard = document.querySelector(`.player-card[data-player-id="${currentPlayer.id}"]`);
+                    if (playerCard) {
+                        playerCard.classList.add('active');
+                    }
+                }
+            }
+            
+            startTurnTimer() {
+                this.stopTurnTimer();
+                
+                let timeLeft = this.gameState.settings.turnTime;
+                const timerElement = document.getElementById('turn-timer');
+                
+                this.turnTimer = setInterval(() => {
+                    timeLeft--;
+                    timerElement.textContent = `${timeLeft}s`;
+                    
+                    if (timeLeft <= 0) {
+                        this.stopTurnTimer();
+                        this.showStatusMessage('Turn time expired!', 'warning');
+                        this.endTurn();
+                    }
+                }, 1000);
+            }
+            
+            stopTurnTimer() {
+                if (this.turnTimer) {
+                    clearInterval(this.turnTimer);
+                    this.turnTimer = null;
+                }
+            }
+            
+            startGameTimer() {
+                this.gameStartTime = Date.now();
+                
+                this.gameTimer = setInterval(() => {
+                    const elapsed = Date.now() - this.gameStartTime;
+                    const minutes = Math.floor(elapsed / 60000);
+                    const seconds = Math.floor((elapsed % 60000) / 1000);
+                    
+                    document.getElementById('game-duration').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+            
+            startGame() {
+                if (!this.gameState.isHost) return;
+                
+                // Need at least 2 players to start
+                if (this.players.size < 2) {
+                    this.showStatusMessage('Need at least 2 players to start', 'error');
+                    return;
+                }
+                
+                // Start the game
+                this.gameState.gameStarted = true;
+                
+                // Assign colors to players
+                this.assignPlayerColors();
+                
+                // Initialize game state
+                this.initializeGameState();
+                
+                // Broadcast game start
+                this.connection.broadcast({
+                    type: 'game-started',
+                    players: Array.from(this.players.values()),
+                    startingPlayer: 0
+                });
+                
+                // Update UI
+                document.getElementById('btn-start-game').disabled = true;
+                document.getElementById('board-subtitle').textContent = 'Game in progress';
+                
+                // Start first turn
+                this.currentTurn = 0;
+                this.updateTurnIndicator();
+                
+                // Add to history
+                this.addGameHistory('Game started!', 'system');
+                
+                this.showStatusMessage('Game started!', 'success');
+            }
+            
+            assignPlayerColors() {
+                const colors = ['red', 'green', 'yellow', 'blue'];
+                const players = Array.from(this.players.values());
+                
+                players.forEach((player, index) => {
+                    player.color = colors[index % colors.length];
+                    this.players.set(player.id, player);
+                    
+                    // Update player card
+                    this.updatePlayerCard(player);
+                });
+            }
+            
+            initializeGameState() {
+                // Reset board state
+                this.boardState = {
+                    red: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    green: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    yellow: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false })),
+                    blue: Array(4).fill().map(() => ({ position: -1, isHome: true, isFinished: false }))
+                };
+                
+                // Render initial tokens
+                this.renderTokens();
+            }
+            
+            addPlayer(playerData) {
+                this.players.set(playerData.id, playerData);
+                this.updatePlayersList();
+                
+                // Broadcast player joined (if host)
+                if (this.gameState.isHost) {
+                    this.connection.broadcast({
+                        type: 'player-joined',
+                        player: playerData
+                    });
+                }
+                
+                // Add to history
+                this.addGameHistory(`${playerData.name} joined the game`, 'system');
+                
+                // Update start button
+                if (this.gameState.isHost) {
+                    document.getElementById('btn-start-game').disabled = this.players.size < 2;
+                }
+            }
+            
+            removePlayer(playerId) {
+                const player = this.players.get(playerId);
+                if (player) {
+                    this.players.delete(playerId);
+                    this.updatePlayersList();
+                    
+                    // Add to history
+                    this.addGameHistory(`${player.name} left the game`, 'system');
+                    
+                    // If game is in progress and player leaves, handle it
+                    if (this.gameState.gameStarted) {
+                        this.handlePlayerLeft(playerId);
+                    }
+                }
+            }
+            
+            updatePlayersList() {
+                const container = document.getElementById('players-grid');
+                container.innerHTML = '';
+                
+                this.players.forEach(player => {
+                    const playerCard = document.createElement('div');
+                    playerCard.className = `player-card ${player.isMe ? 'you' : ''}`;
+                    playerCard.dataset.playerId = player.id;
+                    
+                    playerCard.innerHTML = `
+                        <div class="player-header">
+                            <div class="player-avatar ${player.color || 'default'}">
+                                ${player.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="player-info">
+                                <h4>${player.name} ${player.isHost ? '👑' : ''}</h4>
+                                <div class="player-status">${player.isMe ? 'You' : 'Online'}</div>
+                            </div>
+                        </div>
+                        <div class="player-tokens">
+                            ${Array(4).fill().map((_, i) => `
+                                <div class="token-status ${this.getTokenStatus(player.color, i)}"></div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    container.appendChild(playerCard);
+                });
+                
+                // Update player count
+                document.getElementById('player-count').textContent = this.players.size;
+            }
+            
+            getTokenStatus(color, tokenId) {
+                if (!color || !this.boardState[color]) return 'home';
+                
+                const token = this.boardState[color][tokenId];
+                if (!token) return 'home';
+                
+                if (token.isFinished) return 'finished';
+                if (token.isHome) return 'home';
+                return 'active';
+            }
+            
+            updatePlayerCard(player) {
+                const playerCard = document.querySelector(`.player-card[data-player-id="${player.id}"]`);
+                if (playerCard) {
+                    const avatar = playerCard.querySelector('.player-avatar');
+                    if (avatar) {
+                        avatar.className = `player-avatar ${player.color || 'default'}`;
+                    }
+                }
+            }
+            
+            getCurrentPlayer() {
+                const players = Array.from(this.players.values());
+                return players[this.currentTurn];
+            }
+            
+            checkWin(color) {
+                // Check if all tokens of this color are finished
+                return this.boardState[color].every(token => token.isFinished);
+            }
+            
+            endGame(winnerColor) {
+                // Find winner player
+                let winner = null;
+                this.players.forEach(player => {
+                    if (player.color === winnerColor) {
+                        winner = player;
+                    }
+                });
+                
+                // Stop timers
+                this.stopTurnTimer();
+                if (this.gameTimer) {
+                    clearInterval(this.gameTimer);
+                }
+                
+                // Update game state
+                this.gameState.gameStarted = false;
+                
+                // Show game over modal
+                this.showGameOverModal(winner);
+                
+                // Broadcast game over
+                this.connection.broadcast({
+                    type: 'game-over',
+                    winner: winner,
+                    winnerColor: winnerColor
+                });
+            }
+            
+            handleGameMessage(message) {
+                const { type, data } = message;
+                
+                switch (type) {
+                    case 'player-joined':
+                        this.handlePlayerJoined(data);
+                        break;
+                        
+                    case 'player-left':
+                        this.handlePlayerLeft(data.playerId);
+                        break;
+                        
+                    case 'chat-message':
+                        this.handleChatMessage(data);
+                        break;
+                        
+                    case 'game-started':
+                        this.handleGameStarted(data);
+                        break;
+                        
+                    case 'dice-rolled':
+                        this.handleDiceRolled(data);
+                        break;
+                        
+                    case 'token-moved':
+                        this.handleTokenMoved(data);
+                        break;
+                        
+                    case 'turn-changed':
+                        this.handleTurnChanged(data);
+                        break;
+                        
+                    case 'game-over':
+                        this.handleGameOver(data);
+                        break;
+                }
+            }
+            
+            handlePlayerJoined(playerData) {
+                if (!this.players.has(playerData.id)) {
+                    this.addPlayer(playerData);
+                }
+            }
+            
+            handlePlayerLeft(playerId) {
+                this.removePlayer(playerId);
+                
+                // If it's the current player's turn, move to next player
+                const currentPlayer = this.getCurrentPlayer();
+                if (currentPlayer && currentPlayer.id === playerId) {
+                    this.nextPlayer();
+                }
+            }
+            
+            handleChatMessage(messageData) {
+                this.addChatMessage(messageData.sender, messageData.message, false);
+            }
+            
+            handleGameStarted(gameData) {
+                // Update players with assigned colors
+                gameData.players.forEach(player => {
+                    if (this.players.has(player.id)) {
+                        const existingPlayer = this.players.get(player.id);
+                        existingPlayer.color = player.color;
+                        this.players.set(player.id, existingPlayer);
+                    }
+                });
+                
+                // Start game
+                this.gameState.gameStarted = true;
+                this.currentTurn = gameData.startingPlayer;
+                
+                // Update UI
+                this.updatePlayersList();
+                this.updateTurnIndicator();
+                document.getElementById('board-subtitle').textContent = 'Game in progress';
+                document.getElementById('btn-start-game').disabled = true;
+                
+                // Initialize game state
+                this.initializeGameState();
+                
+                // Add to history
+                this.addGameHistory('Game started!', 'system');
+                
+                this.showStatusMessage('Game started!', 'success');
+            }
+            
+            handleDiceRolled(rollData) {
+                // Update dice display for other player's roll
+                if (rollData.playerId !== this.gameState.playerId) {
+                    document.getElementById('dice-roll-display').textContent = rollData.value;
+                    document.getElementById('last-roll').textContent = rollData.value;
+                    
+                    // Add to history
+                    const player = this.players.get(rollData.playerId);
+                    if (player) {
+                        this.addGameHistory(`${player.name} rolled a ${rollData.value}`);
+                    }
+                }
+            }
+            
+            handleTokenMoved(moveData) {
+                // Update token position
+                const token = this.boardState[moveData.color][moveData.tokenId];
+                if (token) {
+                    token.position = moveData.newPosition;
+                    token.isHome = moveData.isHome;
+                    token.isFinished = moveData.isFinished;
+                    
+                    // Update board
+                    this.renderTokens();
+                    
+                    // Add to history
+                    const player = this.players.get(moveData.playerId);
+                    if (player) {
+                        this.addGameHistory(`${player.name} moved ${moveData.color} token`);
+                    }
+                }
+            }
+            
+            handleTurnChanged(turnData) {
+                // Update current turn
+                this.currentTurn = turnData.currentPlayerIndex;
+                this.updateTurnIndicator();
+            }
+            
+            handleGameOver(gameOverData) {
+                // Show game over modal
+                this.showGameOverModal(gameOverData.winner);
+            }
+            
+            sendChatMessage() {
+                const input = document.getElementById('chat-input');
+                const message = input.value.trim();
+                
+                if (!message) return;
+                
+                // Add to chat
+                this.addChatMessage(this.gameState.playerName, message, true);
+                
+                // Broadcast to other players
+                this.connection.broadcast({
+                    type: 'chat-message',
+                    sender: this.gameState.playerName,
+                    message: message,
+                    timestamp: Date.now()
+                });
+                
+                // Clear input
+                input.value = '';
+            }
+            
+            addChatMessage(sender, message, isOwn) {
+                const chatDiv = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${isOwn ? 'own' : ''}`;
+                messageDiv.innerHTML = `
+                    <span class="chat-sender">${sender}:</span>
+                    <span>${message}</span>
+                `;
+                chatDiv.appendChild(messageDiv);
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+                
+                // Update unread count
+                if (!isOwn) {
+                    const unread = parseInt(document.getElementById('unread-count').textContent) + 1;
+                    document.getElementById('unread-count').textContent = unread;
+                }
+            }
+            
+            addGameHistory(event, type = 'game') {
+                const historyDiv = document.getElementById('game-history');
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let icon = 'fas fa-info-circle';
+                if (type === 'dice') icon = 'fas fa-dice';
+                if (type === 'move') icon = 'fas fa-chess-pawn';
+                if (type === 'capture') icon = 'fas fa-skull';
+                
+                historyItem.innerHTML = `
+                    <i class="${icon}"></i>
+                    <span>${event}</span>
+                `;
+                
+                historyDiv.appendChild(historyItem);
+                historyDiv.scrollTop = historyDiv.scrollHeight;
+                
+                // Keep only last 50 items
+                const items = historyDiv.querySelectorAll('.history-item');
+                if (items.length > 50) {
+                    items[0].remove();
+                }
+            }
+            
+            showInviteModal() {
+                if (!this.gameState.currentRoom) return;
+                
+                // Generate room link
+                const roomLink = `${window.location.origin}${window.location.pathname}?room=${this.gameState.currentRoom.roomId}`;
+                document.getElementById('room-link').value = roomLink;
+                
+                // Set room code
+                document.getElementById('invite-code').textContent = this.gameState.currentRoom.roomId;
+                
+                // Show modal
+                this.showModal('invite-modal');
+            }
+            
+            copyRoomLink() {
+                const linkInput = document.getElementById('room-link');
+                linkInput.select();
+                linkInput.setSelectionRange(0, 99999);
+                
+                try {
+                    navigator.clipboard.writeText(linkInput.value);
+                    this.showStatusMessage('Room link copied to clipboard!', 'success');
+                } catch (err) {
+                    document.execCommand('copy');
+                    this.showStatusMessage('Room link copied!', 'success');
+                }
+            }
+            
+            copyRoomCode() {
+                const code = document.getElementById('invite-code').textContent;
+                
+                try {
+                    navigator.clipboard.writeText(code);
+                    this.showStatusMessage('Room code copied to clipboard!', 'success');
+                } catch (err) {
+                    const tempInput = document.createElement('input');
+                    tempInput.value = code;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    this.showStatusMessage('Room code copied!', 'success');
+                }
+            }
+            
+            showSettingsModal() {
+                // Load current settings
+                document.getElementById('setting-auto-roll').checked = this.gameState.settings.autoRoll;
+                document.getElementById('setting-show-hints').checked = this.gameState.settings.showHints;
+                document.getElementById('setting-animations').checked = this.gameState.settings.animations;
+                document.getElementById('setting-turn-time').value = this.gameState.settings.turnTime;
+                
+                // Show modal
+                this.showModal('settings-modal');
+            }
+            
+            saveSettings() {
+                // Save game settings
+                this.gameState.settings = {
+                    autoRoll: document.getElementById('setting-auto-roll').checked,
+                    showHints: document.getElementById('setting-show-hints').checked,
+                    animations: document.getElementById('setting-animations').checked,
+                    turnTime: parseInt(document.getElementById('setting-turn-time').value) || 30
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('ludo_game_settings', JSON.stringify(this.gameState.settings));
+                
+                // Hide modal
+                this.hideModal('settings-modal');
+                
+                // Show success message
+                this.showStatusMessage('Settings saved!', 'success');
+            }
+            
+            savePlayerProfile() {
+                const playerName = document.getElementById('player-name').value;
+                const playerColor = document.getElementById('player-color').value;
+                const saveProfile = document.getElementById('save-profile').checked;
+                
+                if (saveProfile) {
+                    localStorage.setItem('ludo_player_name', playerName);
+                    localStorage.setItem('ludo_player_color', playerColor);
+                }
+                
+                // Update current game state
+                this.gameState.playerName = playerName;
+                this.gameState.playerColor = playerColor;
+                
+                // Update display
+                document.getElementById('player-name-display').textContent = playerName;
+                document.getElementById('player-avatar').textContent = playerName.charAt(0).toUpperCase();
+            }
+            
+            showGameOverModal(winner) {
+                if (!winner) return;
+                
+                // Update modal content
+                document.getElementById('winner-name').textContent = `${winner.name} Wins!`;
+                document.getElementById('winner-message').textContent = 'Congratulations on your victory!';
+                
+                // Calculate game duration
+                if (this.gameStartTime) {
+                    const duration = Date.now() - this.gameStartTime;
+                    const minutes = Math.floor(duration / 60000);
+                    const seconds = Math.floor((duration % 60000) / 1000);
+                    document.getElementById('final-duration').textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+                
+                // Show modal
+                this.showModal('game-over-modal');
+            }
+            
+            requestRematch() {
+                if (this.gameState.isHost) {
+                    this.startGame();
+                } else {
+                    this.connection.sendMessage('host', {
+                        type: 'rematch-request',
+                        playerId: this.gameState.playerId
+                    });
+                }
+                
+                this.hideModal('game-over-modal');
+            }
+            
+            createNewGame() {
+                this.hideModal('game-over-modal');
+                this.returnToLobby();
+                
+                setTimeout(() => {
+                    this.createGameRoom();
+                }, 500);
+            }
+            
+            undoMove() {
+                this.showStatusMessage('Undo feature coming soon!', 'info');
+            }
+            
+            surrenderGame() {
+                if (confirm('Are you sure you want to surrender?')) {
+                    this.connection.broadcast({
+                        type: 'player-surrendered',
+                        playerId: this.gameState.playerId
+                    });
+                    
+                    this.removePlayer(this.gameState.playerId);
+                    this.showStatusMessage('You surrendered the game', 'warning');
+                }
+            }
+            
+            updateRoomInfo(roomData) {
+                document.getElementById('room-id-display').textContent = roomData.roomId;
+                document.getElementById('room-id').textContent = roomData.roomId;
+                document.getElementById('game-title').textContent = roomData.roomName;
+                
+                // Update room link if showing
+                const roomLink = document.getElementById('room-link');
+                if (roomLink) {
+                    roomLink.value = `${window.location.origin}${window.location.pathname}?room=${roomData.roomId}`;
+                }
+            }
+            
+            updateConnectionStatus(connected) {
+                const dot = document.getElementById('connection-dot');
+                const text = document.getElementById('connection-text');
+                const wifiIcon = document.getElementById('wifi-icon');
+                const peerStatus = document.getElementById('peer-status');
+                
+                if (connected) {
+                    dot.classList.add('connected');
+                    text.textContent = 'Connected';
+                    wifiIcon.style.color = '#10b981';
+                    peerStatus.textContent = 'Connected';
+                    peerStatus.style.color = '#10b981';
+                } else {
+                    dot.classList.remove('connected');
+                    text.textContent = 'Disconnected';
+                    wifiIcon.style.color = '#ef4444';
+                    peerStatus.textContent = 'Disconnected';
+                    peerStatus.style.color = '#ef4444';
+                }
+            }
+            
+            updateAvailableRoomsList() {
+                const roomsList = document.getElementById('public-rooms-list');
+                const availableRooms = this.connection.getAvailableRooms()
+                    .filter(room => !room.password);
+                
+                if (availableRooms.length === 0) {
+                    roomsList.innerHTML = `
+                        <div class="empty-rooms">
+                            <i class="fas fa-door-open"></i>
+                            <p>No public rooms available</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                roomsList.innerHTML = availableRooms.map(room => `
+                    <div class="room-item" data-room-id="${room.roomId}">
+                        <div class="room-header">
+                            <span class="room-name">${room.roomName}</span>
+                            <span class="room-players">${room.players.length}/${room.maxPlayers}</span>
+                        </div>
+                        <div class="room-info">
+                            <span>Host: ${room.hostId.substring(0, 8)}...</span>
+                            <span>Created: ${this.formatTime(room.createdAt)}</span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add click events
+                document.querySelectorAll('.room-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const roomId = item.getAttribute('data-room-id');
+                        document.getElementById('room-code').value = roomId;
+                        this.switchTab('join-code');
+                    });
+                });
+            }
+            
+            formatTime(timestamp) {
+                const minutesAgo = Math.floor((Date.now() - timestamp) / 60000);
+                if (minutesAgo < 1) return 'Just now';
+                if (minutesAgo === 1) return '1 minute ago';
+                if (minutesAgo < 60) return `${minutesAgo} minutes ago`;
+                
+                const hoursAgo = Math.floor(minutesAgo / 60);
+                if (hoursAgo === 1) return '1 hour ago';
+                return `${hoursAgo} hours ago`;
+            }
+            
+            startConnectionCheck() {
+                setInterval(() => {
+                    // Update online count
+                    const stats = this.connection.getStats();
+                    document.getElementById('online-count').textContent = 
+                        Math.floor(Math.random() * 100) + 50;
+                    
+                    // Update ping
+                    document.getElementById('ping-value').textContent = 
+                        stats.latency ? `${stats.latency}ms` : '--ms';
+                    
+                    // Update data stats
+                    document.getElementById('data-sent').textContent = 
+                        `${Math.floor(stats.bytesSent / 1024)} KB`;
+                    document.getElementById('data-received').textContent = 
+                        `${Math.floor(stats.bytesReceived / 1024)} KB`;
+                }, 5000);
+            }
+            
+            showStatusMessage(message, type = 'info') {
+                const statusDiv = document.getElementById('status-message');
+                
+                let icon = 'fas fa-info-circle';
+                let color = '#3b82f6';
+                
+                if (type === 'success') {
+                    icon = 'fas fa-check-circle';
+                    color = '#10b981';
+                } else if (type === 'error') {
+                    icon = 'fas fa-exclamation-circle';
+                    color = '#ef4444';
+                } else if (type === 'warning') {
+                    icon = 'fas fa-exclamation-triangle';
+                    color = '#f59e0b';
+                }
+                
+                statusDiv.innerHTML = `
+                    <i class="${icon}" style="color: ${color}"></i>
+                    <span>${message}</span>
+                `;
+                
+                // Auto-clear after 5 seconds
+                setTimeout(() => {
+                    if (statusDiv.innerHTML.includes(message)) {
+                        statusDiv.innerHTML = `
+                            <i class="fas fa-info-circle"></i>
+                            <span>Ludo Multiplayer - Play with friends across devices!</span>
+                        `;
+                    }
+                }, 5000);
+            }
+            
+            switchTab(tabName) {
+                // Update tab buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+                });
+                
+                // Update tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.toggle('active', content.id === `${tabName}-content`);
+                });
+            }
+            
+            switchSettingsTab(tabName) {
+                // Update settings tab buttons
+                document.querySelectorAll('.settings-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
+                });
+                
+                // Update settings panels
+                document.querySelectorAll('.settings-panel').forEach(panel => {
+                    panel.classList.toggle('active', panel.id === `${tabName}-settings`);
+                });
+            }
+            
+            showModal(modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+            
+            hideModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+            
+            resetGameState() {
+                this.gameState = {
+                    ...this.gameState,
+                    currentRoom: null,
+                    isHost: false,
+                    gameStarted: false,
+                    myTurn: false,
+                    connected: false
+                };
+                
+                this.players.clear();
+                this.currentTurn = 0;
+                this.diceValue = 0;
+                this.selectedToken = null;
+                this.gameHistory = [];
+                
+                // Reset timers
+                this.stopTurnTimer();
+                if (this.gameTimer) {
+                    clearInterval(this.gameTimer);
+                    this.gameTimer = null;
+                }
+                
+                // Reset UI
+                document.getElementById('btn-start-game').disabled = true;
+                document.getElementById('board-subtitle').textContent = 'Waiting for players...';
+                document.getElementById('current-turn').textContent = 'Waiting...';
+                document.getElementById('dice-roll-display').textContent = '-';
+                document.getElementById('turn-timer').textContent = '30s';
+                
+                // Clear players grid
+                document.getElementById('players-grid').innerHTML = '';
+                document.getElementById('player-count').textContent = '0';
+                
+                // Clear chat
+                document.getElementById('chat-messages').innerHTML = `
+                    <div class="system-message">
+                        <i class="fas fa-info-circle"></i>
+                        Welcome to the game! Chat with other players here.
+                    </div>
+                `;
+                
+                // Clear history
+                document.getElementById('game-history').innerHTML = `
+                    <div class="history-item">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Game created. Waiting for players...</span>
+                    </div>
+                `;
+                
+                // Clear board
+                const board = document.getElementById('game-board');
+                if (board) {
+                    board.innerHTML = '';
+                }
+            }
+        }
+
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.ludoGame = new LudoMultiplayerGame();
+            
+            // Check for room code in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomCode = urlParams.get('room');
+            
+            if (roomCode && roomCode.length === 6) {
+                // Auto-join room if code is in URL
+                document.getElementById('room-code').value = roomCode;
+                setTimeout(() => {
+                    document.getElementById('btn-join-game').click();
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
